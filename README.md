@@ -1,57 +1,81 @@
-# 🏥 Triagem Orientativa SUS — "Qual fila devo entrar?"
+# 🏥 Triagem Orientativa SUS
 
-MVP de aplicação web de triagem orientativa para pacientes em UPAs e Postos de Saúde do SUS.
+MVP de aplicação web de triagem orientativa com **frontend separado**, **backend Node.js/Express** e **banco de dados SQLite**.
 
-## 📌 Sobre o Projeto
+## 🗂 Estrutura do Projeto
 
-Pacientes que chegam a unidades de saúde pública frequentemente não sabem qual fila entrar, quais documentos levar ou para onde ir. Isso gera confusão, aglomeração e sobrecarga nos atendentes.
-
-Este sistema resolve esse problema com um **fluxograma interativo simples**: 3–5 perguntas que guiam o paciente à orientação correta.
+```
+ProjetoIntegrador/
+├── backend/
+│   ├── server.js       ← API REST com Express
+│   ├── database.js     ← Configuração e queries do SQLite
+│   ├── package.json
+│   └── triagem.db      ← Banco de dados (criado automaticamente)
+├── frontend/
+│   ├── index.html      ← Estrutura HTML
+│   ├── style.css       ← Estilos CSS
+│   ├── script.js       ← Lógica JavaScript + chamadas à API
+│   └── stats.html      ← Painel de estatísticas
+└── README.md
+```
 
 ## 🛠 Tecnologias
 
-- HTML5
-- CSS3 (sem frameworks externos)
-- JavaScript puro (sem dependências)
+| Camada    | Tecnologia            |
+|-----------|-----------------------|
+| Frontend  | HTML5, CSS3, JavaScript (Vanilla) |
+| Backend   | Node.js + Express     |
+| Banco     | SQLite (better-sqlite3) |
 
-## 🚀 Como usar
+## 🚀 Como rodar
 
-Basta abrir o arquivo `index.html` em qualquer navegador moderno. Nenhuma instalação necessária.
+### Pré-requisitos
+- Node.js instalado (https://nodejs.org)
+
+### Passos
 
 ```bash
-# Clone o repositório
-git clone https://github.com/<usuario>/triagem-sus.git
+# 1. Clone o repositório
+git clone https://github.com/kimietanaka/ProjetoIntegrador.git
+cd ProjetoIntegrador
 
-# Abra no navegador
-open index.html
+# 2. Instale as dependências do backend
+cd backend
+npm install
+
+# 3. Inicie o servidor
+node server.js
+
+# 4. Acesse no navegador
+# http://localhost:3000          ← Sistema de triagem
+# http://localhost:3000/stats.html ← Painel de estatísticas
 ```
 
-## 🔄 Fluxo de triagem
+## 🔌 API REST
 
-1. Motivo da visita (emergência, sintomas, consulta agendada, procedimento, administrativo)
-2. Perguntas de aprofundamento conforme o contexto
-3. Resultado com orientação clara: **qual fila entrar** e o que levar
+| Método | Rota              | Descrição                        |
+|--------|-------------------|----------------------------------|
+| POST   | `/api/triagem`    | Salva uma triagem concluída      |
+| GET    | `/api/stats`      | Retorna estatísticas gerais      |
+| GET    | `/api/triagem/:id`| Busca uma triagem específica     |
 
-## 📋 Resultados possíveis
-
-| Código | Descrição |
-|--------|-----------|
-| 🚑 Emergência | Atendimento imediato, entrada de emergência |
-| ⚠️ Urgência | Triagem de Manchester, prioridade |
-| 🌡️ Consulta Prioritária | Demanda espontânea com sintoma recente |
-| 🩺 Consulta Comum | Fila de demanda espontânea |
-| ✅ Consulta Agendada | Fila de agendados |
-| 💉 Vacinação | Sala de vacinas |
-| 🩹 Enfermagem | Sala de procedimentos |
-| 🩸 Laboratório | Coleta de exames |
-| 💊 Farmácia | Farmácia do SUS |
-| 📄 Administrativo | Recepção / Setor Administrativo |
+### Exemplo — POST /api/triagem
+```json
+{
+  "resultado": "Fila de Urgência / Triagem de Manchester",
+  "badge": "URGÊNCIA",
+  "caminho": ["q1", "q_emergencia", "result_urgencia"],
+  "passos": [
+    { "pergunta_id": "q1", "opcao_texto": "Dor forte, dificuldade para respirar..." },
+    { "pergunta_id": "q_emergencia", "opcao_texto": "Sim, está consciente..." }
+  ]
+}
+```
 
 ## ⚠️ Disclaimer
 
-Este sistema é **orientativo**. Não substitui avaliação médica. Em emergências graves, ligue para o **SAMU: 192**.
+Sistema **orientativo**. Não substitui avaliação médica. Em emergências: **SAMU 192**.
 
 ## 👩‍💻 Autoria
 
-Projeto Integrador — Kimie Tanaka  
-Curso de Análise e Desenvolvimento de Sistemas
+Projeto Integrador — Kimie Tanaka
