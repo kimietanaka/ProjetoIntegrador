@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estatísticas — Triagem SUS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <span class="badge">SUS · Painel de Estatísticas</span>
+  <h1>📊 Estatísticas do Sistema</h1>
+  <p>Dados de todas as triagens realizadas via API + banco de dados.</p>
+  <a href="index.html" class="stats-link">🏥 Voltar à triagem</a>
+</header>
+
+<div class="card stats-page" id="stats-container">
+  <p style="text-align:center;color:#90A4AE">Carregando dados...</p>
+</div>
+
+<footer>Projeto Integrador — MVP de Triagem Orientativa para UPAs e Postos de Saúde</footer>
+
+<script>
+async function carregarStats() {
+  const container = document.getElementById('stats-container');
+  try {
+    const res  = await fetch('/api/stats');
+    const data = await res.json();
+
+    const maxTotal = Math.max(...data.porResultado.map(r => r.total), 1);
+
+    const cores = {
+      'EMERGÊNCIA': 'red', 'URGÊNCIA': 'red',
+      'CONSULTA PRIORITÁRIA': 'yellow',
+      'CONSULTA COMUM': 'blue', 'CONSULTA': 'blue',
+      'CONSULTA AGENDADA': 'green', 'DEMANDA ESPONTÂNEA': 'blue',
+      'VACINAÇÃO': 'green', 'ENFERMAGEM': 'green',
+      'LABORATÓRIO': 'blue', 'RESULTADO DE EXAME': 'blue',
+      'ADMINISTRATIVO': 'blue', 'FARMÁCIA': 'green',
+    };
+
+    container.innerHTML = `
+      <h2>Visão Geral</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">${data.total}</div>
+          <div class="stat-label">Total de triagens</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${data.porResultado.length}</div>
+          <div class="stat-label">Tipos diferentes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${data.porDia.length > 0 ? data.porDia[0].total : 0}</div>
+          <div class="stat-label">Hoje</div>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:14px">Resultados mais comuns</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Resultado</th><th>Total</th><th>Distribuição</th></tr>
+          </thead>
+          <tbody>
+            ${data.porResultado.map(r => {
+              const pct = Math.round((r.total / maxTotal) * 100);
+              const cor = cores[r.badge] || 'blue';
+              return `<tr>
+                <td><span class="result-badge ${cor}" style="font-size:11px;padding:4px 10px">${r.badge}</span></td>
+                <td><strong>${r.total}</strong></td>
+                <td>
+                  <div class="bar-container">
+                    <div class="bar-fill" style="width:${pct}%"></div>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-bottom:14px">Últimas 10 triagens</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Resultado</th><th>Data/hora</th></tr>
+          </thead>
+          <tbody>
+            ${data.ultimas10.map(t => `
+              <tr>
+                <td style="color:#90A4AE">${t.id}</td>
+                <td>${t.badge}</td>
+                <td style="color:#90A4AE;font-size:12px">${t.created_at}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch {
+    container.innerHTML = `
+      <p style="text-align:center;color:#C62828;padding:20px">
+        ❌ Não foi possível carregar os dados.<br>
+        <small>Verifique se o backend está rodando em <code>localhost:3000</code>.</small>
+      </p>`;
+  }
+}
+
+carregarStats();
+</script>
+</body>
+</html>
