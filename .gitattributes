@@ -1,0 +1,6 @@
+# Força o GitHub Linguist a detectar JS e CSS como linguagens do projeto
+frontend/script.js    linguist-language=JavaScript
+frontend/style.css    linguist-language=CSS
+backend/server.js     linguist-language=JavaScript
+backend/database.js   linguist-language=JavaScript
+*.html                linguist-language=HTML
